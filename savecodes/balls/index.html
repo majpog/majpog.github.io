@@ -5,70 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Scratch Save Codes</title>
   <style>
-    body {
-      font-family: Arial, sans-serif;
-      max-width: 480px;
-      margin: 40px auto;
-      padding: 20px;
-      background: #f5f7fa;
-    }
-    .card {
-      background: white;
-      padding: 20px;
-      border-radius: 10px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-    }
-    label {
-      display: block;
-      margin-top: 12px;
-      font-weight: bold;
-    }
-    input, textarea, button {
-      width: 100%;
-      margin-top: 6px;
-      padding: 10px;
-      border-radius: 6px;
-      box-sizing: border-box;
-      font-size: 15px;
-    }
-    input, textarea {
-      border: 1px solid #ccc;
-    }
-    button {
-      background: #4C97FF;
-      color: white;
-      border: none;
-      cursor: pointer;
-      font-weight: bold;
-      margin-top: 10px;
-    }
-    button:hover {
-      background: #3373CC;
-    }
-    #rezultat {
-      margin-top: 16px;
-      padding: 10px;
-      background: #eef4ff;
-      border-radius: 6px;
-      word-break: break-all;
-      min-height: 20px;
-    }
+    body { font-family: Arial, sans-serif; max-width: 480px; margin: 40px auto; padding: 20px; background: #f5f7fa; }
+    .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    label { display: block; margin-top: 12px; font-weight: bold; }
+    input, textarea, button { width: 100%; margin-top: 6px; padding: 10px; border-radius: 6px; box-sizing: border-box; font-size: 15px; }
+    input, textarea { border: 1px solid #ccc; }
+    button { background: #4C97FF; color: white; border: none; cursor: pointer; font-weight: bold; margin-top: 10px; }
+    button:hover { background: #3373CC; }
+    #rezultat { margin-top: 16px; padding: 10px; background: #eef4ff; border-radius: 6px; word-break: break-all; min-height: 20px; }
   </style>
 </head>
 <body>
-
   <div class="card">
     <h2>Scratch Save Codes</h2>
-
     <label for="username">Scratch Username</label>
     <input type="text" id="username" placeholder="npr. moj_scratch_ime">
-
     <label for="code">Save Code</label>
     <textarea id="code" rows="4" placeholder="Sem prilepi kodo za shranjevanje ali pa tukaj dobiš svojo kodo..."></textarea>
-
     <button onclick="shraniKodo()">Shrani kodo</button>
     <button onclick="dobiKodo()">Pridobi mojo kodo</button>
-
     <div id="rezultat">Stanje: pripravljeno</div>
   </div>
 
@@ -86,17 +41,17 @@
       }
 
       rezultat.textContent = "Shranjujem v tabelo...";
-
       try {
-        await fetch(SCRIPT_URL, {
+        const res = await fetch(SCRIPT_URL, {
           method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain" },
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({ username, code })
         });
-        rezultat.textContent = "Poslano! Preveri v Google tabeli ali klikni 'Pridobi mojo kodo'.";
+        const text = (await res.text()).trim();
+        rezultat.textContent = "Odgovor: " + text;
       } catch (err) {
-        rezultat.textContent = "Napaka pri pošiljanju.";
+        rezultat.textContent = "Napaka pri shranjevanju: " + err.message;
       }
     }
 
@@ -110,10 +65,11 @@
       }
 
       rezultat.textContent = "Iščem kodo...";
-
       try {
-        const res = await fetch(`${SCRIPT_URL}?username=${encodeURIComponent(username)}`);
-        const text = await res.text();
+        const url = `${SCRIPT_URL}?username=${encodeURIComponent(username)}`;
+        const res = await fetch(url, { method: "GET", redirect: "follow" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const text = (await res.text()).trim();
 
         if (text === "NI_NAJDENO") {
           rezultat.textContent = "Za to uporabniško ime še ni shranjene kode.";
@@ -122,10 +78,9 @@
           rezultat.textContent = "Koda najdena in vstavljena v polje zgoraj!";
         }
       } catch (err) {
-        rezultat.textContent = "Napaka pri pridobivanju kode.";
+        rezultat.textContent = "Napaka pri pridobivanju kode: " + err.message;
       }
     }
   </script>
-
 </body>
 </html>
