@@ -24,7 +24,7 @@
     <textarea id="code" rows="4" placeholder="Paste your save code here / You get your save code here"></textarea>
     <button onclick="shraniKodo()">Save code</button>
     <button onclick="dobiKodo()">Get code</button>
-    <div id="rezultat">Stanje: pripravljeno</div>
+    <div id="rezultat">State: READY</div>
   </div>
 
   <script>
@@ -54,7 +54,7 @@
 
         script.onerror = () => {
           cleanup();
-          reject(new Error("Nalaganje skripte ni uspelo"));
+          reject(new Error("Failed to load code"));
         };
 
         script.src = `${SCRIPT_URL}?${query}`;
@@ -68,16 +68,16 @@
       const rezultat = document.getElementById("rezultat");
 
       if (!username || !code) {
-        rezultat.textContent = "Vpiši tako Scratch username kot save code.";
+        rezultat.textContent = "Please fill in both spaces";
         return;
       }
 
-      rezultat.textContent = "Shranjujem...";
+      rezultat.textContent = "Saving...";
       try {
         const text = await jsonpRequest({ mode: "save", username, code });
-        rezultat.textContent = "Odgovor: " + text;
+        rezultat.textContent = "Answer " + text;
       } catch (err) {
-        rezultat.textContent = "Napaka pri shranjevanju: " + err.message;
+        rezultat.textContent = "Failed to save: " + err.message;
       }
     }
 
