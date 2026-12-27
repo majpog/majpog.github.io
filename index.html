@@ -19,9 +19,23 @@
   <div style="margin: 0 auto; text-align: center;">
     <h2>The multipurpose website</h2>
     <p>I created this website for fun, you might find cool things if you look around a bit</p>
-    <a onclick="myFunction()">Click here to view some external links.</a>
+    <u onclick="ShowMore()" style="color: blue; cursor: pointer;">Click here to view some external links.</u>
+    <p id="links"></p>
     <h1 style="font-size: 80px; text-align: center;">:p</h1>
+    
   </div>
+
+
+</body>
+<script>
+  let links = "";
+
+  function ShowMore() {
+      links = "Start a puzzle?";
+      document.getElementById("links").innerHTML = links;
+  }
+</script>
+</html>
 
 
 </body>
